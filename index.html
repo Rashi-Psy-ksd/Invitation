@@ -1,6 +1,36 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
+  <script>
+  /* Picture loader: if a file is not found, try the other common names and formats.
+     GitHub treats Bride.JPG, bride.jpg and bride.jpeg as three different files. */
+  (() => {
+    const EXT = ['jpg','jpeg','png','webp','JPG','JPEG','PNG','WEBP','gif','avif','Jpg','Png','jpg.jpg','jpg.jpeg','jpg.png','JPG.jpg'];
+    const list = base => {
+      const names = [...new Set([base, base[0].toUpperCase() + base.slice(1), base.toUpperCase()])];
+      const out = [];
+      for (const dir of ['assets/', 'Assets/', '']) for (const n of names) for (const e of EXT) out.push(dir + n + '.' + e);
+      return out;
+    };
+    addEventListener('error', ev => {
+      const img = ev.target;
+      if (!(img instanceof HTMLImageElement)) return;
+      const failed = img.getAttribute('src') || '';
+      if (!img._tries || !img._tried.includes(failed)) {
+        const src = img.currentSrc || failed;
+        const m = src.match(/(hero-mobile|hero|bride|groom|countdown|schedule|rsvp|gallery-\d)\.[a-z.]+$/i);
+        if (!m) return;
+        const base = m[1].toLowerCase();
+        img._tries = list(base).concat(base === 'hero-mobile' ? list('hero') : []);
+        img._tried = [failed];
+      }
+      if (img.parentElement.tagName === 'PICTURE') img.parentElement.querySelectorAll('source').forEach(s => s.remove());
+      const next = img._tries.shift();
+      if (next) { img._tried.push(next); img.src = next; }
+    }, true);
+  })();
+  </script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rashid &amp; Haseena — 10 January 2027 | River Creek, Payyannur</title>
@@ -158,19 +188,8 @@
 <style id="phone-like-desktop">
   /* Phones keep the big-screen composition: photo beside the writing, gallery as one collage */
   @media (max-width: 767px) {
-    main > section:has(.sched-grid), main > section:has(.rsvp-grid), #gallery { padding: 40px 10px; }
+    main > section:has(.rsvp-grid), #gallery { padding: 40px 10px; }
 
-    .sched-grid { grid-template-columns: minmax(0,36%) minmax(0,1fr) !important; gap: 10px !important; align-items: stretch !important; }
-    .sched-grid > div { grid-column: auto !important; min-width: 0; }
-    .sched-grid > div:first-child > div { height: 100%; aspect-ratio: auto !important; position: relative; border-radius: 22px; }
-    .sched-grid > div:first-child img { position: absolute; inset: 0; }
-    .sched-grid h2 { font-size: 1.6rem; line-height: 1.15; margin-bottom: 16px; }
-    .sched-grid p.uppercase { font-size: 9px; letter-spacing: .16em; margin-bottom: 8px; }
-    .sched-grid div.divide-y { padding: 0 12px; border-radius: 22px; }
-    .sched-grid div.divide-y > div { padding: 14px 0; gap: 2px; grid-template-columns: minmax(0,1fr); }
-    .sched-grid div.divide-y span { font-size: .85rem; }
-    .sched-grid h3 { font-size: 1.05rem; line-height: 1.25; }
-    .sched-grid div.divide-y p { font-size: 12px; line-height: 1.5; }
 
     .rsvp-grid { grid-template-columns: minmax(0,44%) minmax(0,1fr) !important; grid-template-rows: auto 1fr auto; column-gap: 12px !important; row-gap: 0 !important; }
     .rsvp-grid > div:first-child { grid-column: 1 !important; grid-row: 1 / 3; }
@@ -204,6 +223,27 @@
   #home .date-script { font-size: 1.9rem; margin-bottom: 2rem; }
   #details .date-script { font-size: 1.6rem; }
   @media (max-width: 700px) { #home .relative.z-10 .date-script { font-size: 1.55rem; margin-bottom: 10px; } #details .date-script { font-size: 1.3rem; } }
+</style>
+<style id="round-4">
+  .quote-sec { padding: 30px 20px !important; }
+  .quote-sec > div > div[aria-hidden] { font-size: 2.6rem; margin-bottom: -8px; }
+  .quote-sec blockquote { font-size: 1.35rem; line-height: 1.4; margin-bottom: 10px; }
+  .quote-sec p { font-size: 9px; }
+  #couple h3 { white-space: nowrap; min-height: 0 !important; display: block !important; font-size: clamp(13px, 4.3vw, 30px); }
+  @media (max-width: 767px) {
+    #couple h3 { font-size: clamp(13px, 4.3vw, 20px) !important; }
+    main > section:has(.sched-grid) { padding: 10px; }
+    .sched-grid { display: block !important; padding: 8px 8px 10px; border-radius: 30px; background: #F1EEE4; }
+    .sched-grid > div:first-child > div { aspect-ratio: 4 / 3 !important; border-radius: 24px; }
+    .sched-grid > div:last-child { padding-top: 18px; }
+    .sched-grid > div:last-child > p { font-size: 9px; text-align: center; margin-bottom: 6px; }
+    .sched-grid h2 { font-size: 1.55rem; line-height: 1.2; text-align: center; margin-bottom: 14px; }
+    .sched-grid div.divide-y { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; padding: 0; background: none; border-radius: 0; }
+    .sched-grid div.divide-y > div { display: block; margin: 0; padding: 14px 11px; border: 0 !important; border-radius: 20px; background: #FBFAF6; text-align: left; }
+    .sched-grid div.divide-y span { display: block; font-size: .8rem; margin-bottom: 4px; }
+    .sched-grid div.divide-y h3 { font-size: 1rem; line-height: 1.25; }
+    .sched-grid div.divide-y p { font-size: 11.5px; line-height: 1.5; }
+  }
 </style>
 </head>
 <body class="bg-ivory text-forest selection:bg-sageLight selection:text-forest">
@@ -366,7 +406,7 @@
     <!-- =========================================================
          SECTION 6: ROMANTIC QUOTE
     ========================================================== -->
-    <section class="bg-forest text-ivory py-24 sm:py-28 px-6">
+    <section class="quote-sec bg-forest text-ivory py-24 sm:py-28 px-6">
       <div class="max-w-3xl mx-auto text-center reveal">
         <div class="font-serif text-7xl sm:text-8xl leading-none text-olive/50 mb-2 select-none" aria-hidden="true">&ldquo;</div>
         <blockquote class="font-serif italic text-3xl sm:text-4xl md:text-[42px] leading-[1.35] text-offwhite mb-8">
@@ -666,7 +706,7 @@
                 </select>
               </div>
               <div>
-                <label for="rsvp-guests" class="block text-[11px] tracking-[0.2em] uppercase text-forest/80 mb-2">Number of Guests</label>
+                <label for="rsvp-guests" class="block text-[11px] tracking-[0.2em] uppercase text-forest/80 mb-2">No of Guests</label>
                 <select id="rsvp-guests" name="guests" class="w-full bg-transparent border-b border-beige py-2.5 text-sm text-forest focus:outline-none focus:border-forest transition-colors">
                   <option value="1">1</option>
                   <option value="2" selected>2</option>
@@ -939,7 +979,8 @@
 
     function updateLightbox() {
       const item = SITE_IMAGES.gallery[currentIndex];
-      lbImg.src = item.src;
+      const thumb = galleryGrid.children[currentIndex].querySelector('img');
+      lbImg.src = thumb.complete && thumb.naturalWidth ? thumb.src : item.src;
       lbImg.alt = item.alt;
       lbCaption.textContent = `${item.caption} (${currentIndex + 1} / ${SITE_IMAGES.gallery.length})`;
     }
